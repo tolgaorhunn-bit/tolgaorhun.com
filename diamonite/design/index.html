@@ -78,11 +78,15 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 18px;margin:18p
 #code{font-weight:600;font-size:19px;letter-spacing:.04em}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-block:14px 10px}
 .load{display:flex;gap:8px}.load input{flex:1}
+#q2,#s_color{scroll-margin-top:18px}@media(max-width:760px){#q2,#s_color{scroll-margin-top:calc(max(46vh,300px) + 14px)}}
+.opts{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}.opts button{font-size:14px;padding:8px 5px 9px;gap:5px}.opts img{width:54px;height:54px}.opts u,.opts em{max-width:90px}.opts em svg{width:48px;height:48px}#o_design{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
+@media(max-width:480px){.opts img{width:48px;height:48px}.opts u,.opts em{max-width:78px}#o_design{grid-template-columns:repeat(4,minmax(0,1fr))}#o_design button{font-size:13px;padding-inline:2px}}
+.chips{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}.dims{grid-template-columns:1fr}.dims button{font-size:16px;padding:10px 14px}
 </style>
 <section id="panel">
 <div id="open" class="last"><form id="loadF"><label for="loadI"><span data-t="haveCode"></span></label><div class="load"><input id="loadI" autocomplete="off" placeholder="DM-" dir="ltr"><button class="ghost" data-t="openIt"></button></div><p class="note" id="loadMsg" role="status"></p></form></div>
 <fieldset><legend><b>1.</b><span data-t="q1"></span></legend><div class="opts " id="o_stone"></div><div class="sub" id="s_color"><h3 data-t="color"></h3><div class="opts " id="o_color"></div></div></fieldset>
-<fieldset><legend><b>2.</b><span data-t="q2"></span></legend><div class="opts four" id="o_type"></div><div class="sub" id="s_design"><h3 data-t="design"></h3><div class="opts " id="o_design"></div><div id="ownBox" hidden><p data-t="ownP"></p><label class="up"><input type="file" id="ownF" accept="image/*" multiple><span data-t="ownUp"></span><small data-t="ownMax"></small></label><div id="pv"></div><label for="ownT"><span data-t="ownD"></span><textarea id="ownT" rows="3" maxlength="600"></textarea></label><small data-t="ownN"></small><a class="main" id="waO" target="_blank" rel="noopener" data-t="ownS"></a><p class="note" id="ownM" role="status"></p><small data-t="ownL"></small></div></div></fieldset>
+<fieldset id="q2"><legend><b>2.</b><span data-t="q2"></span></legend><div class="opts four" id="o_type"></div><div class="sub" id="s_design"><h3 data-t="design"></h3><div class="opts " id="o_design"></div><div id="ownBox" hidden><p data-t="ownP"></p><label class="up"><input type="file" id="ownF" accept="image/*" multiple><span data-t="ownUp"></span><small data-t="ownMax"></small></label><div id="pv"></div><label for="ownT"><span data-t="ownD"></span><textarea id="ownT" rows="3" maxlength="600"></textarea></label><small data-t="ownN"></small><a class="main" id="waO" target="_blank" rel="noopener" data-t="ownS"></a><p class="note" id="ownM" role="status"></p><small data-t="ownL"></small></div></div></fieldset>
 <fieldset><legend><b>3.</b><span data-t="q3"></span></legend><div class="opts " id="o_mg"></div><div class="sub" id="s_metal"><h3 data-t="gold"></h3><div class="opts " id="o_metal"></div></div></fieldset>
 <fieldset><legend><b>4.</b><span data-t="q4"></span></legend><div class="opts " id="o_cut"></div></fieldset>
 <fieldset><legend><b>5.</b><span data-t="q5"></span></legend><div class="opts chips" id="o_ct"></div></fieldset>
@@ -140,7 +144,9 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const push=()=>{hist.push({...S});if(hist.length>40)hist.shift()};
 const go=f=>{const b=JSON.stringify(S);push();f();settle();if(JSON.stringify(S)===b){hist.pop();return}draw();build();draw()};
 /* [içerik, seçili mi, tıklanınca, kapalı mı] */
-const opts=(k,list)=>{const b=$('o_'+k),act=b.contains(document.activeElement)?[...b.children].indexOf(document.activeElement):-1;b.innerHTML=list.map(o=>`<button type="button" aria-pressed="${!!o[1]}"${o[3]?' disabled':''}>${o[0]}</button>`).join('');[...b.children].forEach((e,i)=>e.onclick=()=>go(list[i][2]));if(act>=0)b.children[Math.min(act,b.children.length-1)]?.focus()};
+const opts=(k,list)=>{const b=$('o_'+k),act=b.contains(document.activeElement)?[...b.children].indexOf(document.activeElement):-1;b.innerHTML=list.map(o=>`<button type="button" aria-pressed="${!!o[1]}"${o[3]?' disabled':''}>${o[0]}</button>`).join('');[...b.children].forEach((e,i)=>e.onclick=()=>{go(list[i][2]);jump(k)});if(act>=0)b.children[Math.min(act,b.children.length-1)]?.focus({preventScroll:true})};
+/* taş seçilince renk + 2. soru, renk seçilince 2. soru görünür */
+const jump=k=>{const t=k==='color'||(k==='stone'&&$('o_color').children.length<2)?$('q2'):k==='stone'?$('s_color'):null;t?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 /* görseller sayfada bir kez çizilir ve saklanır */
 const PIC=new Map();let need=new Map(),photos=[];
 const pic=(k,o,c)=>{if(!PIC.has(k))need.set(k,o);return PIC.get(k)?`<img src="${PIC.get(k)}" alt="" width="66" height="66">`:`<i style="background:${c}"></i>`};
